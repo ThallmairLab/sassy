@@ -67,9 +67,14 @@ def test_cli_groups_atoms_npz(tmp_path):
 
 def test_cli_errors(tmp_path, capsys):
     """Empty selections and conflicting or malformed options are reported."""
-    with pytest.warns(UserWarning, match='No coordinate reader'):
-        assert main(['-s', TPR, '-q', '-o', str(tmp_path / 'x.xvg')]) == 1
-    assert 'give a trajectory with -f' in capsys.readouterr().err
+    if hasattr(mda.Universe(TPR), 'trajectory'):
+        # MDAnalysis >= 2.11 reads the coordinates of a tpr: it is one frame
+        assert main(['-s', TPR, '-q', '-o', str(tmp_path / 'x.xvg')]) == 0
+    else:
+        with pytest.warns(UserWarning, match='No coordinate reader'):
+            assert main(['-s', TPR, '-q', '-o', str(tmp_path / 'x.xvg')]) == 1
+        assert 'give a trajectory with -f' in capsys.readouterr().err
+    capsys.readouterr()
     assert main(['-s', TPR, '-f', XTC, '-select', 'name XYZ', '-q', '-o', str(tmp_path / 'x.xvg')]) == 1
     assert 'contains no atoms' in capsys.readouterr().err
     assert main(['-s', TPR, '-f', XTC, '-group', 'name XYZ', '-q', '-o', str(tmp_path / 'x.xvg')]) == 1
