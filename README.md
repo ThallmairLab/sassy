@@ -6,9 +6,15 @@ Uses a fast Shrake-Rupley algorithm on a [MDAnalysis](https://www.mdanalysis.org
 ## Installation
 
 ```bash
+pip install sassy-md
+```
+
+The package is imported as `sassy` and installs the `sassy` command. To install from source:
+
+```bash
 git clone https://github.com/ThallmairLab/sassy
 cd sassy
-pip install .     
+pip install .
 ```
 
 Requires Python ≥ 3.11, numpy, scipy, numba, MDAnalysis and matplotlib.
